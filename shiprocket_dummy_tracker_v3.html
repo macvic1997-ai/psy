@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ShipRocket - Track Your Order (Demo)</title>
+<style>
+:root{
+  --brand-purple: #5b16d8;
+  --brand-green: #00b070;
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --muted: #6b7280;
+}
+*{box-sizing:border-box}
+body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg); margin:0; color:#111827;}
+.header{background:var(--card); padding:14px 18px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #e6e9ef;}
+.header .brand{display:flex; align-items:center; gap:12px;}
+.brand img{height:46px; width:46px;}
+.brand .title{font-weight:700; font-size:18px; color:var(--brand-purple);}
+.container{max-width:980px; margin:22px auto; padding:16px;}
+.grid{display:grid; grid-template-columns: 1fr 380px; gap:20px;}
+@media (max-width:880px){.grid{grid-template-columns:1fr;} .right-col{order:2} .left-col{order:1}}
+
+.card{background:var(--card); border-radius:12px; padding:18px; box-shadow:0 6px 18px rgba(15,23,42,0.06); border:1px solid #eef2f6;}
+.tracking-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;}
+.tracking-id{font-weight:600; color:#111827;}
+.seller{display:flex; align-items:center; gap:12px;}
+.seller img{height:48px; width:48px; border-radius:8px; object-fit:cover; border:1px solid #eef2f6; background:#fff;}
+
+.status-large{display:flex; gap:12px; align-items:center; padding:14px; border-radius:10px; background:linear-gradient(90deg, rgba(91,22,216,0.06), rgba(0,176,112,0.04)); border:1px solid rgba(91,22,216,0.06);}
+.status-large .left{flex:1}
+.status-large h2{margin:0; font-size:18px; color:var(--brand-purple);}
+.status-large p{margin:6px 0 0; color:var(--muted); font-size:14px;}
+
+.timeline{margin-top:12px; position:relative; padding-left:18px;}
+.timeline::before{content:''; position:absolute; left:8px; top:8px; bottom:8px; width:3px; background:#eef2f6; border-radius:3px;}
+.event{position:relative; padding:12px 12px 12px 26px; margin-bottom:8px; background:transparent; border-radius:8px; display:flex; justify-content:space-between; align-items:center;}
+.event .left{display:flex; gap:10px; align-items:center;}
+.event .dot{width:14px; height:14px; border-radius:50%; border:3px solid #e6e9ef; background:#fff; display:inline-block; box-shadow:0 2px 6px rgba(2,6,23,0.06); transition:all .25s ease;}
+.event.active .dot{background:linear-gradient(90deg,var(--brand-purple),var(--brand-green)); border-color:transparent; transform:scale(1.12); box-shadow:0 6px 18px rgba(91,22,216,0.12);}
+.event .meta{font-size:13px; color:var(--muted);}
+.event .title{font-weight:600; color:#111827; font-size:14px;}
+
+.time{font-size:13px; color:var(--muted); min-width:120px; text-align:right;}
+
+.right-col .card + .card{margin-top:16px;}
+
+/* Feedback widget */
+.feedback{display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; padding:14px;}
+.stars{display:flex; gap:6px; align-items:center; justify-content:center;}
+.stars button{border:1px solid #e6e9ef; background:#fff; padding:8px 10px; border-radius:8px; cursor:pointer; font-weight:600;}
+.stars button.active{background:linear-gradient(90deg,var(--brand-purple),var(--brand-green)); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgba(91,22,216,0.12);}
+.nps{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; justify-content:center;}
+.nps button{width:34px; height:34px; border-radius:6px; border:1px solid #e6e9ef; background:#fff; cursor:pointer; font-weight:600; font-size:13px;}
+.nps button.active{background:linear-gradient(90deg,var(--brand-purple),var(--brand-green)); color:#fff; border-color:transparent;}
+
+/* small helpers */
+.muted{color:var(--muted); font-size:13px;}
+.footer{max-width:980px; margin:18px auto; display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 16px; font-size:13px; color:var(--muted);}
+.footer .links a{color:var(--brand-purple); text-decoration:none; margin-right:12px;}
+.logo-small{height:26px;}
+
+/* animation helpers */
+@keyframes pulse {
+  0%{box-shadow:0 0 0 0 rgba(91,22,216,0.12);}
+  70%{box-shadow:0 0 0 10px rgba(91,22,216,0);}
+  100%{box-shadow:0 0 0 0 rgba(91,22,216,0);}
+}
+.event.pulsing .dot{animation:pulse 1.8s infinite ease-out;}
+
+/* responsive tweaks */
+@media (max-width:420px){
+  .time{min-width:90px; font-size:12px}
+  .brand .title{font-size:16px}
+  .header{padding:10px}
+  .card{padding:12px}
+}
+</style>
+</head>
+<body>
+<header class="header card">
+  <div class="brand">
+    
+    <div class="title">Ship<span style="color:var(--brand-green)">Rocket</span></div>
+  </div>
+  <div style="margin-left:auto; display:flex; align-items:center; gap:12px;">
+    <img class="logo-small" src="seller-placeholder.svg" alt="seller">
+    <div class="muted">Seller: <strong>Shyam Traders</strong></div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="grid">
+    <div class="left-col">
+      <div class="card">
+        <div class="tracking-row">
+          <div>
+            <div class="tracking-id">Tracking ID: <span>SRX20250910IND</span></div>
+            <div class="muted">Order Placed: 28 Aug 2025</div>
+          </div>
+          <div class="seller">
+            <img src="seller-placeholder.svg" alt="seller logo">
+            <div class="muted">Shyam Traders</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;" class="status-large">
+          <div class="left">
+            <h2>Out for Delivery</h2>
+            <p>Expected today • Courier: FastLocal Express • Current location: Bangalore</p>
+          </div>
+          <div class="right">
+            <div class="muted" style="text-align:right">Last updated<br><strong>10 Sep 2025, 09:22 AM</strong></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin:0 0 8px 0">Tracking Timeline</h3>
+          <div class="timeline" id="timeline">
+            <div class="event" data-step="1">
+              <div class="left">
+                <div class="dot"></div>
+                <div>
+                  <div class="title">Ordered</div>
+                  <div class="meta">Order received at Shyam Traders</div>
+                </div>
+              </div>
+              <div class="time">28 Aug 2025</div>
+            </div>
+
+            <div class="event" data-step="2">
+              <div class="left">
+                <div class="dot"></div>
+                <div>
+                  <div class="title">Shipped</div>
+                  <div class="meta">Picked up by carrier</div>
+                </div>
+              </div>
+              <div class="time">29 Aug 2025</div>
+            </div>
+
+            <div class="event" data-step="3">
+              <div class="left">
+                <div class="dot"></div>
+                <div>
+                  <div class="title">In Transit</div>
+                  <div class="meta">On route via sorting center</div>
+                </div>
+              </div>
+              <div class="time">31 Aug 2025</div>
+            </div>
+
+            <div class="event" data-step="4">
+              <div class="left">
+                <div class="dot"></div>
+                <div>
+                  <div class="title">Out for Delivery</div>
+                  <div class="meta">Courier is delivering today</div>
+                </div>
+              </div>
+              <div class="time">10 Sep 2025</div>
+            </div>
+
+            <div class="event" data-step="5">
+              <div class="left">
+                <div class="dot"></div>
+                <div>
+                  <div class="title">Delivered</div>
+                  <div class="meta">Complete delivery</div>
+                </div>
+              </div>
+              <div class="time">--</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3 style="margin:0 0 8px 0">Delivery Details</h3>
+        <div class="muted">Recipient: <strong>Varun</strong></div>
+        <div class="muted">Address: <strong>Hidden for privacy</strong></div>
+        <div style="height:10px"></div>
+        <div class="muted">Courier Info: <strong>FastLocal Express • Tracking ref: FLX-998234</strong></div>
+      </div>
+    </div>
+
+    <aside class="right-col">
+      <div class="card">
+        <h3 style="margin:0 0 8px 0">Rate your delivery experience</h3>
+        <div class="feedback">
+          <div class="stars" id="stars">
+            <button data-score="1">Terrible</button>
+            <button data-score="2">Bad</button>
+            <button data-score="3">Okay</button>
+            <button data-score="4">Good</button>
+            <button data-score="5">Excellent</button>
+          </div>
+          <div class="muted">Or give a quick NPS score</div>
+          <div class="nps" id="nps">
+            <!-- buttons 0-10 -->
+            <button data-score="0">0</button><button data-score="1">1</button><button data-score="2">2</button><button data-score="3">3</button><button data-score="4">4</button><button data-score="5">5</button><button data-score="6">6</button><button data-score="7">7</button><button data-score="8">8</button><button data-score="9">9</button><button data-score="10">10</button>
+          </div>
+          <div class="muted" style="margin-top:8px">Thanks! Your feedback helps us improve.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px; text-align:center;">
+        <h4 style="margin:0 0 8px 0">Download our app</h4>
+        <p class="muted">Track on the go — get push updates</p>
+        <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+          <div style="padding:8px 12px; border-radius:8px; border:1px solid #e6e9ef; background:#fff; font-weight:700;">App Store</div>
+          <div style="padding:8px 12px; border-radius:8px; border:1px solid #e6e9ef; background:#fff; font-weight:700;">Google Play</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="links"><a href="#">Support</a><a href="#">Terms</a><a href="#">Privacy</a></div>
+  <div class="muted">© 2025 ShipRocket-style Demo</div>
+</footer>
+
+<script>
+// Auto-advance timeline animation: highlights events in sequence then stops at current (step 4)
+const events = Array.from(document.querySelectorAll('.event'));
+const currentStep = 4; // Out for Delivery (1-based)
+let idx = 0;
+function advance(){
+  if(idx < events.length){
+    // clear previous
+    events.forEach(e => e.classList.remove('active','pulsing'));
+    // set up to idx
+    for(let i=0;i<=idx;i++){
+      events[i].classList.add('active');
+    }
+    // pulse current one
+    events[idx].classList.add('pulsing');
+    idx++;
+    if(idx <= currentStep-1){ // continue until currentStep-1 (0-based)
+      setTimeout(advance, 900);
+    } else {
+      // final: ensure only up to currentStep active and pulsing on that (index currentStep-1)
+      events.forEach(e => e.classList.remove('active','pulsing'));
+      for(let i=0;i<currentStep;i++) events[i].classList.add('active');
+      events[currentStep-1].classList.add('active');
+      events[currentStep-1].classList.add('pulsing');
+    }
+  }
+}
+// start animation on load
+window.addEventListener('load', ()=>{
+  idx = 0;
+  advance();
+});
+
+// feedback interactions
+document.getElementById('stars').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#stars button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+});
+document.getElementById('nps').addEventListener('click', (ev)=>{
+  const btn = ev.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#nps button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+});
+</script>
+</body>
+</html>
